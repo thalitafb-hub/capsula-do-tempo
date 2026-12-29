@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /capsulas/{id} {
+      function dono(d) { return request.auth != null && d.dono == request.auth.uid; }
+      function membro(d) {
+        return dono(d) || (request.auth != null && request.auth.token.email_verified
+          && request.auth.token.email.lower() in d.emails);
+      }
+      allow create: if dono(request.resource.data);
+      allow read: if membro(resource.data);
+      allow update: if membro(resource.data) && request.resource.data.dono == resource.data.dono
+        && (dono(resource.data) || request.resource.data.emails == resource.data.emails);
+      allow delete: if dono(resource.data);
+
+      match /partes/{parte} {
+        function pai() { return get(/databases/$(database)/documents/capsulas/$(id)).data; }
+        allow read: if membro(pai());
+        allow create: if membro(pai()) && (dono(pai()) || pai().get('rascunho', false));
+        allow update: if dono(pai());
+        allow delete: if dono(pai()) || (membro(pai()) && pai().get('rascunho', false));
+      }
+    }
+  }
+}

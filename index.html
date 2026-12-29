@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cápsula do Tempo</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png?v=5"><link rel="apple-touch-icon" href="icon-192.png?v=5">
+<meta name="theme-color" content="#f4f2ee"><meta name="apple-mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,500;1,600&family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--tinta:#22282c;--leve:#6d7276;--cobre:#a9552f;--folha:#fbfaf7}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;overflow-x:hidden;font:16px/1.5 Poppins,system-ui,sans-serif;color:var(--tinta);background:#f4f2ee;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:600px;margin:auto;padding:26px 20px 80px}
+h1{font-size:2.3rem;font-weight:300;letter-spacing:-.03em;line-height:1.1;margin:18px 0}h2{font-size:1.25rem;font-weight:500;margin:34px 0 10px;overflow-wrap:anywhere}p{color:var(--leve);margin:6px 0}a{color:var(--cobre)}
+input,textarea,button{font:inherit;color:inherit;border:0;border-radius:40px;padding:13px 20px}
+input,textarea{width:100%;background:var(--folha);margin:5px 0}
+button{position:relative;overflow:hidden;background:var(--folha);font-weight:500;cursor:pointer;box-shadow:0 3px 0 #c9c5bc;transition:transform .2s cubic-bezier(.3,2,.5,1),box-shadow .1s}
+button:active{transform:translateY(3px) scale(.97);box-shadow:0 0 0 #c9c5bc}button:disabled{opacity:.5}
+button.forte{background:var(--tinta);color:#fff;box-shadow:0 4px 0 var(--cobre)}
+.onda{position:absolute;border-radius:50%;background:currentColor;opacity:.2;pointer-events:none;animation:onda .55s ease-out forwards}
+@keyframes onda{from{transform:scale(0)}to{transform:scale(1);opacity:0}}
+:focus-visible{outline:2px solid var(--cobre);outline-offset:2px}
+.linha{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.linha>*{flex:1}
+.centro{text-align:center}.caixa{margin:20px 0}
+.estante{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.estante button{background:none;box-shadow:none;border-radius:24px;padding:8px}
+.estante svg{width:100%;max-height:250px}.estante small{display:block;color:var(--leve)}
+.palco svg{display:block;width:210px;margin:0 auto;overflow:visible}
+.tampa{transform-origin:46px 92px;transition:transform .9s cubic-bezier(.4,1.6,.5,1)}
+.aberta .tampa{transform:translate(-22px,-34px) rotate(-38deg)}
+.treme svg{animation:treme .18s 5}@keyframes treme{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+.relogio{display:flex;justify-content:center;gap:22px;margin:16px 0;color:var(--leve);font-size:.8rem}
+.relogio b{display:block;font-size:2.2rem;font-weight:300;color:var(--tinta);font-variant-numeric:tabular-nums}
+.cores{display:flex;flex-wrap:wrap;gap:12px}.cores button{width:44px;height:44px;padding:0}.cores [aria-pressed=true]{outline:3px solid var(--tinta);outline-offset:3px}
+.mural{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.polaroid{background:#fff;padding:10px 10px 8px;border-radius:3px;box-shadow:0 10px 20px #0002;rotate:-2.5deg;text-align:center}.polaroid:nth-child(even){rotate:2.5deg}
+.polaroid img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.polaroid input,.polaroid figcaption{font:500 1.25rem 'Dancing Script',cursive;text-align:center;background:none;padding:6px 0 0;margin:0;overflow-wrap:anywhere}figure{margin:0}
+.papel{background:linear-gradient(#fffaf0,#f7efdc);padding:26px 24px;margin:14px 0;border-radius:4px;box-shadow:0 10px 24px #0002;transform-origin:top}
+.papel input,.papel textarea,.papel h3,.papel div{font:500 1.35rem/32px 'Dancing Script',cursive;background:repeating-linear-gradient(transparent 0 31px,#d9cbb0 31px 32px);border-radius:0;padding:0;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;background-attachment:local}
+.papel h3{font-weight:700}.papel button{font-size:.85rem;padding:8px 16px;margin-top:14px}
+.ficha{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--folha);border-radius:18px;padding:12px 18px;margin:8px 0;overflow-wrap:anywhere}
+select{font:inherit;width:100%;padding:13px 18px;border:0;border-radius:40px;background:#fff}
+#aviso{position:fixed;z-index:9;left:20px;right:20px;bottom:24px;margin:auto;max-width:420px;background:var(--tinta);color:#fff;padding:14px 18px;border-radius:18px;text-align:center}
+dialog{border:0;border-radius:24px;background:#f4f2ee;width:min(90vw,360px);padding:22px}dialog::backdrop{background:#0008}
+/* visual jovem */
+:root{--tinta:#211d24;--leve:#6e6873;--cobre:#0f6b70;--folha:#fff}
+body{background:#f4f2ee}
+h1{font-weight:700}h2{font-weight:600}input,textarea{box-shadow:0 0 0 1px #e3dfd8}input[type=datetime-local]{font-weight:600}
+button{font-weight:600;box-shadow:0 4px 0 #dbd6cd}button.forte{background:var(--tinta);box-shadow:0 4px 0 var(--cobre)}
+.relogio{gap:8px}.relogio div{background:#fff;border-radius:20px;padding:10px;min-width:70px}.relogio b{font-weight:700;color:var(--cobre)}
+.topo{display:flex;justify-content:space-between;align-items:center}.topo button{font-size:.85rem;padding:9px 16px}
+.heroi{display:flex;align-items:center;gap:8px;background:linear-gradient(140deg,#211d24,#0f4f55);color:#fff;border-radius:34px;padding:24px;margin:8px 0}
+.heroi h1{font-size:1.9rem;margin:0 0 14px}.heroi button{box-shadow:0 5px 0 #0003;color:#211d24}.heroi svg{width:110px;flex:none;animation:boia 3.5s ease-in-out infinite}
+@keyframes boia{50%{transform:translateY(-10px) rotate(6deg)}}
+.estante button{box-shadow:0 6px 0 #0000000f;padding:14px 10px;border-radius:30px}.estante svg{height:170px}.estante b{display:block;overflow-wrap:anywhere}
+.chip{display:inline-block;background:#fff;border-radius:20px;padding:3px 12px;margin-top:6px;font-size:.8rem;font-weight:600}
+.cena{position:fixed;inset:0;z-index:8;background:linear-gradient(160deg,#17141a,#0f4f55);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:1.3rem}
+.cena .palco svg{width:200px}.voa{position:absolute;top:12%;width:64px;height:72px;background:#fff;border:5px solid #fff;border-bottom-width:14px;object-fit:cover;font-size:38px;text-align:center;border-radius:6px}
+.conf{position:absolute;top:50%;left:50%;width:10px;height:14px;border-radius:3px}
+/* tela inicial */
+body{background:radial-gradient(#211d2414 1px,transparent 1.5px) 0 0/20px 20px,linear-gradient(#f7f5f1,#e9e5de) fixed}
+.topo{justify-content:flex-end}
+.heroi{display:block;background:none;color:var(--tinta);text-align:center;padding:0;margin:0}
+.heroi h1{font-size:1.8rem;margin:6px 0 16px}.heroi button{color:#fff;box-shadow:0 4px 0 var(--cobre)}
+.vitrine{position:relative;height:310px;display:grid;place-items:center}
+.vitrine::before,.vitrine::after{content:"";position:absolute;width:300px;height:300px;border-radius:50%}
+.vitrine::before{background:radial-gradient(#fff 45%,#fff0 70%)}
+.vitrine::after{background:repeating-conic-gradient(#211d2455 0 .6deg,transparent .6deg 6deg);mask:radial-gradient(closest-side,transparent 88%,#000 89%);animation:gira 90s linear infinite}
+@keyframes gira{to{rotate:360deg}}
+.heroi .vitrine svg{position:relative;z-index:1;width:175px;filter:drop-shadow(0 16px 18px #211d2433)}
+.resumo{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-radius:24px;padding:14px 6px;margin:22px 0;text-align:center;font-size:.8rem;color:var(--leve)}
+.resumo b{display:block;font-size:1.5rem;color:var(--tinta)}
+.estante button{background:#fff}
+.ideias{display:flex;gap:10px;overflow-x:auto;padding:2px 0 8px}.ideias button{flex:0 0 150px;text-align:left;border-radius:22px;padding:16px;line-height:1.35}
+.cena{background:radial-gradient(circle at 50% 40%,#fff,#e4dfd6);color:var(--tinta)}
+dialog h2{margin-top:0}
+/* mostrador com contraste */
+.vitrine{height:340px}
+.vitrine::before{width:310px;height:310px;background:radial-gradient(closest-side,#fff 0 72%,#0f6b70 73% 98%,#0b3f43 99%);box-shadow:0 22px 40px #0b3f4355}
+.vitrine::after{width:310px;height:310px;background:repeating-conic-gradient(#fff 0 .8deg,transparent .8deg 6deg);mask:radial-gradient(closest-side,transparent 80%,#000 81% 92%,transparent 93%)}
+.solto{position:absolute;z-index:2;background:#fff;box-shadow:0 10px 20px #0003;animation:boia 4s ease-in-out infinite}
+.foto{left:0;top:36px;width:66px;height:76px;padding:5px 5px 18px;rotate:-12deg}.foto i{display:block;height:100%;background:linear-gradient(#9ed3e0 55%,#2f7d62 56%)}
+.env{right:0;top:78px;width:76px;height:52px;border-radius:6px;animation-delay:-1.5s;rotate:10deg;background:linear-gradient(32deg,#fff 49%,#d9d2c4 50%,#fff 52%),#fff}
+.env::after{content:"";position:absolute;left:29px;top:18px;width:18px;height:18px;border-radius:50%;background:#9d2a25}
+.ampu{left:14px;bottom:30px;font-size:26px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;animation-delay:-2.5s}
+.dicas,.papel div.dicas{background:#e0efee;border-radius:20px;padding:14px;margin:8px 0;font:400 .95rem/1.4 Poppins,sans-serif;white-space:normal}.dicas button{display:block;width:100%;text-align:left;margin:8px 0;border-radius:14px;font-weight:500}
+/* relógio */
+.vitrine::before,.vitrine::after{display:none}
+.heroi .vitrine .relogao{position:absolute;z-index:0;width:310px;height:310px;filter:drop-shadow(0 18px 20px #211d2430)}
+.heroi .relogao .p{transform-origin:100px 100px;animation:gira linear infinite}
+button.forte{background:var(--cobre);box-shadow:0 4px 0 #0a474b}
+/* computador */
+.lado{min-width:0}
+@media(min-width:900px){
+ main{max-width:820px;padding:36px 40px 80px}
+ main:has(.heroi),main:has(#pre){max-width:1160px;display:grid;grid-template-columns:420px minmax(0,1fr);column-gap:56px;align-items:start;align-content:start}
+ main:has(.heroi)>.topo,main:has(#pre)>#v,main:has(#pre)>h1{grid-column:1/-1}
+ main:has(#pre)>#v{justify-self:start}
+ .heroi,#pre{position:sticky;top:24px}
+ .lado>:first-child{margin-top:0}
+ .estante{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+ .ideias{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible}
+ .mural{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+ #painel,main:has(#palco)>.linha{max-width:460px;margin-left:auto;margin-right:auto}
+}
+.heroi .vitrine .ampu{left:4px;bottom:8px;width:66px;height:99px;background:none;box-shadow:none;border-radius:0;display:block}
+.heroi .vitrine .ampu svg{width:100%;filter:drop-shadow(0 8px 8px #0004)}
+.ampu .cima{animation:desce 180s linear infinite}.ampu .baixo{animation:sobe 180s linear infinite}.ampu .fio{animation:cai .4s linear infinite}
+@keyframes desce{to{transform:translateY(28px)}}@keyframes sobe{from{transform:translateY(29px)}to{transform:none}}@keyframes cai{to{stroke-dashoffset:-5}}
+.topo{margin-bottom:18px}
+.heroi .linha button{color:var(--tinta);box-shadow:0 4px 0 #dbd6cd}
+/* serifada nostálgica */
+h1,h2,.papel h3,svg text,.resumo b,.estante b,.ideias button{font-family:'Playfair Display',Georgia,serif!important;font-style:italic;font-weight:500;letter-spacing:0}
+.heroi .vitrine .ampu{width:40px;height:60px;left:16px;bottom:24px}
+.senha{display:block;position:relative}.senha input{padding-right:58px}
+.senha button{position:absolute;right:8px;top:50%;translate:0 -50%;width:42px;height:38px;padding:0;display:grid;place-items:center;background:none;box-shadow:none;color:var(--leve)}
+.senha [aria-pressed=true]{color:var(--cobre)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body><main id="app"></main>
+<script>
+/* ===== COLE AQUI O CÓDIGO DO FIREBASE ===== */
+const firebaseConfig = {
+  apiKey: "AIzaSyCgKI4bUDF_XmwnwGLyqG09Na0Tf8su0d8",
+  authDomain: "thalita-projetos.firebaseapp.com",
+  projectId: "thalita-projetos",
+  storageBucket: "thalita-projetos.firebasestorage.app",
+  messagingSenderId: "1072236911124",
+  appId: "1:1072236911124:web:535db5356b103233316501"
+};
+/* ==================================================================== */
+
+const $=s=>document.querySelector(s), app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const PARTE=250000, MAX=8*1024*1024;
+let db, user=null, relogio;
+
+/* Armazenamento no aparelho (IndexedDB) */
+let idb;
+const abrirIDB=()=>new Promise((ok,no)=>{const r=indexedDB.open('capsula',1);r.onupgradeneeded=()=>r.result.createObjectStore('d');r.onsuccess=()=>ok(idb=r.result);r.onerror=()=>no(r.error)});
+const tx=(modo,fn)=>new Promise((ok,no)=>{const t=idb.transaction('d',modo),q=fn(t.objectStore('d'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)});
+const local={
+ get:k=>tx('readonly',s=>s.get(k)),
+ set:(k,v)=>tx('readwrite',s=>s.put(v,k)),
+ del:k=>tx('readwrite',s=>s.delete(k)),
+ lista:async()=>(await tx('readonly',s=>s.getAll(IDBKeyRange.bound('c/','c/\uffff'))))
+};
+/* Armazenamento na nuvem (Firestore) */
+const col=()=>db.collection('capsulas');
+const ref=k=>k.startsWith('c/')?col().doc(k.slice(2)):col().doc(k.slice(2).split('~')[0]).collection('partes').doc(k.slice(2));
+const meuEmail=()=>user.email.toLowerCase();
+const nuvem={
+ get:async k=>(await ref(k).get()).data(),
+ set:(k,v)=>ref(k).set(k.startsWith('c/')&&!v.dono?Object.assign(v,{dono:user.uid,emails:[meuEmail(),...(v.convidada?[v.convidada]:[])]}):v),
+ del:k=>ref(k).delete(),
+ lista:async()=>{
+  const q=[col().where('dono','==',user.uid).get()];
+  if(user.emailVerified)q.push(col().where('emails','array-contains',meuEmail()).get());
+  const m=new Map();for(const r of await Promise.all(q))r.docs.forEach(d=>m.set(d.id,d.data()));
+  return [...m.values()];
+ }
+};
+const dados=()=>user?nuvem:local;
+
+async function hash(senha,sal){
+ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(sal+senha));
+ return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+/* Reduz a foto da capa para caber no banco */
+const reduzir=f=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.85))};i.onerror=no;i.src=u});
+function aviso(t){$('#aviso')?.remove();const d=document.createElement('div');d.id='aviso';d.role='status';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),4000)}
+const confirmar=t=>new Promise(ok=>{const d=document.createElement('dialog');d.innerHTML=`<h2>${esc(t)}</h2><form method="dialog" class="linha"><button value="">Cancelar</button><button class="forte" value="s">Confirmar</button></form>`;document.body.append(d);d.onclose=()=>{d.remove();ok(d.returnValue=='s')};d.showModal()});
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const r=b.getBoundingClientRect(),t=Math.max(r.width,r.height)*2,o=document.createElement('span');o.className='onda';o.style.cssText=`width:${t}px;height:${t}px;left:${e.clientX-r.left-t/2}px;top:${e.clientY-r.top-t/2}px`;b.append(o);setTimeout(()=>o.remove(),600)});
+
+/* Desenho da cápsula */
+const CORES=[['#5a2a17','#a9552f','#f0b48a'],['#2e3944','#8c9aa8','#ffffff'],['#2f3a27','#6f7f57','#cdd8b4'],['#14304a','#3a6a93','#b3d3ea'],['#3d1424','#8a3350','#e2a3b4'],['#17171a','#45454d','#b9b9c2']];
+function desenho(c,lacrada){
+ const [e,m,l]=CORES[c.cor||0],g='g'+(c.cor||0),n=esc(c.nome.length>13?c.nome.slice(0,12)+'…':c.nome);
+ const rebites=y=>[62,81,100,119,138].map(x=>`<circle cx="${x}" cy="${y}" r="2.6" fill="${l}"/>`).join('');
+ return `<svg viewBox="0 0 200 310" role="img" aria-label="Cápsula ${n}"><defs><linearGradient id="${g}"><stop stop-color="${e}"/><stop offset=".3" stop-color="${l}"/><stop offset=".55" stop-color="${m}"/><stop offset="1" stop-color="${e}"/></linearGradient></defs>
+ <ellipse cx="100" cy="296" rx="66" ry="9" fill="#0002"/>
+ <ellipse cx="100" cy="92" rx="52" ry="8" fill="#1a1210"/>
+ <path d="M48 92H152V246Q152 292 100 292Q48 292 48 246Z" fill="url(#${g})"/>
+ <rect x="44" y="232" width="112" height="18" rx="5" fill="url(#${g})"/>${rebites(241)}
+ <rect x="60" y="142" width="80" height="52" rx="8" fill="#f4ecda"/><text x="100" y="165" text-anchor="middle" font-size="12" font-weight="500" fill="#3a2b1f">${n}</text><text x="100" y="182" text-anchor="middle" font-size="9" fill="#8a7a62">${new Date(c.data).toLocaleDateString('pt-BR')}</text>
+ <g class="tampa"><path d="M48 76Q48 22 100 22Q152 22 152 76Z" fill="url(#${g})"/><rect x="86" y="10" width="28" height="16" rx="7" fill="url(#${g})"/><rect x="42" y="72" width="116" height="24" rx="6" fill="url(#${g})"/>${rebites(84)}</g>
+ ${lacrada?'<circle cx="100" cy="104" r="19" fill="#9d2a25" stroke="#c4493f" stroke-width="4"/><path d="M94 103v-4a6 6 0 0 1 12 0v4" fill="none" stroke="#f6d9c8" stroke-width="2.5"/><rect x="91" y="102" width="18" height="13" rx="3" fill="#f6d9c8"/>':''}</svg>`;
+}
+const lerURL=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+async function ler(i){let t='';for(let n=0;n<i.partes;n++)t+=(await dados().get(`p/${i.id}_${n}`)).d;return t}
+const apagarPartes=async i=>{for(let n=0;n<i.partes;n++)await dados().del(`p/${i.id}_${n}`)};
+const el=(classe,html,pai,tag='div')=>{const d=document.createElement(tag);d.className=classe;d.innerHTML=html;pai.append(d);return d};
+
+const FUNDOS=['#f1e6df','#e8eaec','#e7e9e0','#e1e8ee','#efe3e6','#e4e3e3'];
+/* Ampulheta: a areia cai conforme o tempo no app e vira a cada 3 minutos */
+const ENTROU=Date.now();
+function ampulheta(){
+ const t=`animation-delay:-${(Date.now()-ENTROU)/1000%180}s`;
+ const bulbo1='M9 10H51C51 30 34 36 31 45H29C26 36 9 30 9 10Z',bulbo2='M29 45H31C34 54 51 60 51 80H9C9 60 26 54 29 45Z';
+ return `<div class="solto ampu"><svg viewBox="0 0 60 90" role="img" aria-label="Ampulheta marcando o seu tempo no app">
+ <clipPath id="a1"><path d="${bulbo1}"/></clipPath><clipPath id="a2"><path d="${bulbo2}"/></clipPath>
+ <path d="${bulbo1}${bulbo2}" fill="#eaf5f6"/>
+ <g clip-path="url(#a1)"><rect class="cima" x="5" y="17" width="50" height="30" fill="#d9a54a" style="${t}"/></g>
+ <g clip-path="url(#a2)"><rect class="baixo" x="5" y="52" width="50" height="30" fill="#d9a54a" style="${t}"/></g>
+ <path class="fio" d="M30 44V79" stroke="#d9a54a" stroke-width="1.6" stroke-dasharray="3 2"/>
+ <path d="${bulbo1}${bulbo2}" fill="none" stroke="#211d24" stroke-width="2"/>
+ <path d="M4 7H56M4 83H56" stroke="#8a5a2b" stroke-width="7" stroke-linecap="round"/></svg></div>`;
+}
+
+/* Relógio que marca a hora atual */
+function relogao(){
+ const a=new Date(),s=a.getSeconds(),m=a.getMinutes()*60+s,hora=(a.getHours()%12)*3600+m;
+ const traco=Array.from({length:60},(_,i)=>`<path d="M100 12v${i%5?4:9}" stroke="#211d24" stroke-width="${i%5?.7:2}" transform="rotate(${i*6} 100 100)"/>`).join('');
+ const num=[['XII',100,35],['III',169,104],['VI',100,174],['IX',31,104]].map(([t,x,y])=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="12" font-weight="600" fill="#211d24">${t}</text>`).join('');
+ const ponteiro=(topo,larg,cor,volta,ja)=>`<path class="p" d="M100 112V${topo}" stroke="${cor}" stroke-width="${larg}" stroke-linecap="round" style="animation-duration:${volta}s;animation-delay:-${ja}s"/>`;
+ return `<svg class="relogao" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#fffaf0" stroke="#211d24" stroke-width="7"/>${traco}${num}${ponteiro(52,5,'#211d24',43200,hora)}${ponteiro(26,3,'#0f6b70',3600,m)}${ponteiro(18,1.4,'#c0392f',60,s)}</svg>`;
+}
+/* Agrupa o conteúdo a partir de um elemento, para a segunda coluna */
+function lateral(inicio){
+ const col=document.createElement('div');col.className='lado';let x=app.querySelector(':scope>'+inicio);
+ while(x){const prox=x.nextElementSibling;col.append(x);x=prox}
+ app.append(col);
+}
+async function inicio(){
+ parar();
+ clearInterval(relogio);
+ const l=(await dados().lista()).sort((a,b)=>a.data-b.data);
+ const cartao=c=>{const aberta=c.aberta,dias=Math.ceil((c.data-Date.now())/864e5);
+  return `<button data-id="${c.id}">${desenho(c,!c.rascunho&&!aberta&&dias>0)}<b>${esc(c.nome)}</b><span class="chip">${c.rascunho?'Montando':aberta?'Aberta':dias>0?(dias==1?'Falta 1 dia':'Faltam '+dias+' dias'):'Pode abrir!'}</span></button>`};
+ const grupo=(t,x)=>x.length?`<h2>${t}</h2><div class="estante">${x.map(cartao).join('')}</div>`:'';
+ const rascunhos=l.filter(c=>c.rascunho),guardadas=l.filter(c=>!c.aberta&&!c.rascunho),abertas=l.filter(c=>c.aberta),prox=guardadas.find(c=>c.data>Date.now());
+ 
+ app.innerHTML=`<div class="topo"><button id="conta">${user?'Sair':'Entrar'}</button></div>
+ <div class="heroi"><div class="vitrine">${relogao()}<div class="solto foto"><i></i></div><div class="solto env"></div>${ampulheta()}${desenho({cor:1,nome:'Memórias',data:Date.now()})}</div><h1>O que você quer reencontrar?</h1><button class="forte" id="nova">Criar cápsula</button><div class="linha"><button id="juntas">Criar em dupla</button></div></div>
+ <div class="resumo"><div><b>${guardadas.length}</b>guardadas</div><div><b>${abertas.length}</b>abertas</div><div><b>${prox?Math.ceil((prox.data-Date.now())/864e5):'–'}</b>dias para a próxima</div></div>
+ ${grupo('Montando juntas',rascunhos)}${grupo('Guardadas',guardadas)}${grupo('Já abertas',abertas)}
+ <h2>Ideias para guardar</h2><div class="ideias">${Object.keys(IDEIAS).map(t=>`<button data-ideia="${t}">${t}</button>`).join('')}</div>
+ <p class="centro">${user?'Sincronizando como '+esc(user.email):'Salvando só neste aparelho.'}</p>`;
+ app.querySelectorAll('[data-ideia]').forEach(b=>b.onclick=()=>{const t=b.dataset.ideia;nova();$('#n').value=t;
+  const d=new Date(Date.now()+365*864e5);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$('#d').value=d.toISOString().slice(0,16);$('#n').oninput();
+  const carta=$('#cartas').firstChild;carta.querySelector('input').value=t;dicas(t,carta.querySelector('textarea'));carta.scrollIntoView({behavior:'smooth'})});
+ lateral('.resumo');
+ $('#nova').onclick=nova;
+ $('#juntas').onclick=()=>nova(true);
+ $('#conta').onclick=()=>user?firebase.auth().signOut():login();
+ app.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>ver(b.dataset.id));
+}
+/* Animação de lacrar: o conteúdo entra, a tampa fecha e o selo carimba */
+async function lacrar(c,itens){
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const cena=el('cena','<div class="palco aberta"></div><p>Guardando suas lembranças…</p>',document.body),p=cena.firstChild,espera=t=>new Promise(ok=>setTimeout(ok,t));
+ p.innerHTML=desenho(c);
+ const alvo=p.getBoundingClientRect();
+ itens.slice(0,8).forEach((i,n)=>{const d=el('voa',i.tipo=='carta'?'💌':'📎',cena,i.tipo=='foto'?'img':'div');if(i.tipo=='foto')d.src=i.v;
+  d.animate([{transform:`translate(${n%2?120:-120}px,-30px) rotate(${n%2?30:-30}deg)`,opacity:0},{opacity:1,offset:.25},{transform:`translateY(${alvo.y+80-innerHeight*.12}px) scale(.2)`,opacity:0}],{duration:900,delay:n*250,fill:'both',easing:'ease-in'})});
+ await espera(Math.min(itens.length,8)*250+800);
+ p.classList.remove('aberta');await espera(900);
+ p.innerHTML=desenho(c,true);p.animate([{scale:1.25},{scale:.94},{scale:1}],500);cena.lastElementChild.textContent='';cena.querySelector('p').textContent='Cápsula lacrada!';
+ for(let n=0;n<40;n++){const d=el('conf','',cena),a=Math.random()*7,r=120+Math.random()*180;d.style.background=CORES[n%5][1];
+  d.animate([{transform:'none'},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+100}px) rotate(${r*3}deg)`,opacity:0}],{duration:1400,fill:'forwards',easing:'cubic-bezier(.1,.8,.4,1)'})}
+ await espera(1600);cena.remove();
+}
+/* Gera o código do widget para o app Scriptable */
+function widget(c){
+ const d=el('',`<h2>Widget no iPhone</h2><p>Escolha o fundo e copie o código.</p><div class="linha"><button data-f="transparente">Transparente</button></div><div class="cores" style="justify-content:center">${CORES.map(x=>`<button data-f="${x[0]}" aria-label="Cor" style="background:${x[1]}"></button>`).join('')}</div><form method="dialog" class="linha"><button>Fechar</button></form>`,document.body,'dialog');
+ d.onclose=()=>d.remove();d.showModal();
+ d.querySelectorAll('[data-f]').forEach(b=>b.onclick=async()=>{const f=b.dataset.f,t=f=='transparente';
+  const codigo=`const nome=${JSON.stringify(c.nome)}
+const abre=new Date(${c.data})
+const w=new ListWidget()
+w.backgroundColor=new Color("${t?'#2b262f':f}")
+${t?'w.backgroundStyle="transparent" // iOS 27.2 ou mais novo':''}
+function txt(s,tam){const x=w.addText(s);x.font=Font.boldSystemFont(tam);x.textColor=Color.white();x.minimumScaleFactor=0.5;return x}
+txt("⏳ "+nome,14)
+w.addSpacer()
+const dias=Math.ceil((abre-new Date())/86400000)
+if(dias>1){txt(String(dias),44);txt("dias para abrir",12)}
+else if(abre>new Date()){const x=w.addDate(abre);x.applyTimerStyle();x.font=Font.boldSystemFont(28);x.textColor=Color.white()}
+else txt("Pode abrir!",22)
+Script.setWidget(w)
+if(!config.runsInWidget)await w.presentSmall()
+Script.complete()`;
+  try{await navigator.clipboard.writeText(codigo);d.close();aviso('Código copiado. Cole em um script novo no Scriptable.')}catch{aviso('Não consegui copiar. Tente pelo link do GitHub.')}
+ });
+}
+
+/* Roteiros de escrita */
+const IDEIAS={
+'Carta para daqui a um ano':['Hoje eu estou me sentindo','O que mais tem ocupado minha cabeça é','Daqui a um ano, espero que','Uma coisa de que me orgulho é','Um conselho para você ler no futuro:'],
+'Nossa viagem':['O lugar que eu nunca quero esquecer é','O momento mais engraçado foi','A comida que marcou foi','Se a gente voltasse, eu faria'],
+'Sonhos e metas':['Meu maior sonho agora é','O primeiro passo que vou dar é','O que me dá medo é','Quando abrir, quero já ter'],
+'Um dia especial':['Hoje aconteceu','Quem estava comigo era','O que eu senti na hora foi','Quero lembrar para sempre de']};
+function dicas(t,area){
+ const d=el('dicas','<b>O que escrever? Toque para usar</b>');
+ function el(classe,html){const x=document.createElement('div');x.className=classe;x.innerHTML=html;area.before(x);return x}
+ IDEIAS[t].forEach(f=>{const b=document.createElement('button');b.textContent=f;d.append(b);b.onclick=()=>{area.value+=(area.value?'\n\n':'')+f+' ';b.remove();area.focus()}});
+}
+
+let parar=()=>{};
+function nova(dupla){
+ dupla=dupla===true;
+ parar();
+ const fotos=[],arqs=[];let cor=1;
+ app.innerHTML=`<button id="v">Voltar</button><h1>Monte sua cápsula</h1><div class="palco aberta" id="pre"></div>
+ ${dupla?'<p>Coloque aqui o que vocês duas quiserem guardar. Para ela ver no celular dela, informe o e-mail que ela usa.</p><input id="amiga" type="email" placeholder="E-mail da sua amiga">':''}
+ <input id="n" placeholder="Nome da cápsula" maxlength="40">
+ <h2>Metal</h2><div class="cores">${CORES.map((c,i)=>`<button data-c="${i}" aria-label="Cor ${i+1}" aria-pressed="${i==1}" style="background:linear-gradient(120deg,${c[2]},${c[1]},${c[0]})"></button>`).join('')}</div>
+ <h2>Cartas</h2><div id="cartas"></div><button id="mais">Escrever outra carta</button>
+ <h2>Fotos</h2><div class="mural" id="fotos"></div><div class="linha"><button id="bf">Adicionar fotos</button></div><input id="ff" type="file" accept="image/*" multiple hidden>
+ <h2>Arquivos</h2><p>Até 8 MB cada.</p><div id="arqs"></div><button id="ba">Adicionar arquivos</button><input id="fa" type="file" multiple hidden>
+ <h2>Quando abrir</h2><input id="d" type="datetime-local" aria-label="Data de abertura">
+ <h2>Senha para abrir antes</h2><input id="s" type="password" placeholder="Crie uma senha">
+ <div class="linha"><button class="forte" id="ok">Lacrar cápsula</button></div>`;
+ lateral('#n');
+ const previa=()=>$('#pre').innerHTML=desenho({cor,nome:$('#n').value||'Sua cápsula',data:new Date($('#d').value||Date.now()).getTime()});
+ const tirar=(pai,d,lista,v)=>{const b=el('',('Remover'),d,'button');b.onclick=()=>{d.remove();lista?.splice(lista.indexOf(v),1)}};
+ const carta=()=>{const d=el('papel','<input placeholder="Título da carta"><textarea rows="7" placeholder="Querido eu do futuro…"></textarea>'+(dupla?'<input class="de" placeholder="Quem escreveu?">':''),$('#cartas'));if($('#cartas').children.length>1)tirar(0,d)};
+ carta();previa();[...app.children].forEach((x,n)=>x.animate([{transform:'translateY(40px) scale(.95)',opacity:0},{transform:'none',opacity:1}],{duration:450,delay:n*45,fill:'backwards',easing:'cubic-bezier(.3,1.6,.5,1)'}));scrollTo(0,0);$('#mais').onclick=carta;$('#n').oninput=$('#d').onchange=previa;
+ app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cor=+b.dataset.c;app.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b));previa()});
+ $('#bf').onclick=()=>$('#ff').click();$('#ba').onclick=()=>$('#fa').click();
+ $('#ff').onchange=async e=>{for(const f of [...e.target.files])try{const v={url:await reduzir(f)};fotos.push(v);const d=el('polaroid',`<img src="${v.url}" alt=""><input placeholder="Legenda">`,$('#fotos'),'figure');d.querySelector('input').oninput=x=>v.leg=x.target.value;tirar(0,d,fotos,v)}catch{aviso('Não consegui ler '+f.name)}e.target.value=''};
+ $('#fa').onchange=e=>{for(const f of e.target.files){if(f.size>MAX){aviso(f.name+' passa de 8 MB.');continue}arqs.push(f);tirar(0,el('ficha',`<span>${esc(f.name)}</span>`,$('#arqs')),arqs,f)}e.target.value=''};
+ $('#v').onclick=async()=>{if(await confirmar('Sair sem lacrar esta cápsula?'))inicio()};
+ $('#ok').onclick=async e=>{
+  const botao=e.currentTarget,nome=$('#n').value.trim(),data=new Date($('#d').value).getTime(),senha=$('#s').value;
+  if(!nome||!senha||!(data>Date.now()))return aviso('Preencha o nome, a senha e uma data no futuro.');
+  const itens=[...$('#cartas').children].map(d=>({tipo:'carta',nome:d.querySelector('input').value.trim()||'Carta',v:d.querySelector('textarea').value,de:d.querySelector('.de')?.value.trim()})).filter(c=>c.v.trim()).map(({de,...c})=>de?{...c,v:c.v+'\n\n— '+de}:c);
+  const amiga=$('#amiga')?.value.trim().toLowerCase()||'';
+  if(amiga&&!amiga.includes('@'))return aviso('Confira o e-mail da sua amiga.');
+  botao.disabled=true;botao.textContent='Lacrando…';
+  const c={id:id(),nome,data,cor,sal:id(),itens:[],convidada:amiga};
+  try{
+   fotos.forEach(f=>itens.push({tipo:'foto',nome:f.leg||'',v:f.url}));
+   for(const f of arqs)itens.push({tipo:'arquivo',nome:f.name,mime:f.type,v:await lerURL(f)});
+   if(!itens.length){botao.disabled=false;botao.textContent='Lacrar cápsula';return aviso('Coloque pelo menos uma carta, foto ou arquivo.')}
+   c.hash=await hash(senha,c.sal);await dados().set('c/'+c.id,c);
+   for(const {v,...i} of itens){
+    Object.assign(i,{id:c.id+'~'+id(),partes:Math.ceil(v.length/PARTE)});c.itens.push(i);
+    for(let n=0;n<i.partes;n++)await dados().set(`p/${i.id}_${n}`,{d:v.slice(n*PARTE,(n+1)*PARTE)});
+   }
+   await dados().set('c/'+c.id,c);await lacrar(c,itens);ver(c.id);
+  }catch(x){botao.disabled=false;botao.textContent='Lacrar cápsula';dados().del('c/'+c.id).catch(()=>{});aviso('Não foi possível lacrar: '+x.message)}
+ };
+}
+
+function compartilhar(c){
+ const d=el('',`<h2>Compartilhar</h2><p>Digite o e-mail da conta da outra pessoa.</p><input type="email" placeholder="E-mail">${(c.emails||[]).slice(1).map(e=>`<p>Com ${esc(e)}</p>`).join('')}<div class="linha"><button class="forte" id="add">Dar acesso</button></div><div class="linha"><button id="link">Enviar link do app</button></div><form method="dialog" class="linha"><button>Fechar</button></form>`,document.body,'dialog');
+ d.onclose=()=>d.remove();d.showModal();
+ d.querySelector('#add').onclick=async()=>{
+  const e=d.querySelector('input').value.trim().toLowerCase();
+  if(!e.includes('@'))return aviso('Digite um e-mail válido.');
+  if(!user){d.close();return aviso('Entre na sua conta para compartilhar. Isso funciona depois de conectar o Firebase.')}
+  try{const a=await dados().get('c/'+c.id);a.emails=c.emails=[...new Set([...a.emails,e])];await dados().set('c/'+c.id,a);d.close();aviso('Pronto! Essa pessoa já pode ver a cápsula.')}catch{aviso('Não foi possível compartilhar.')}
+ };
+ d.querySelector('#link').onclick=()=>{const url=location.href.split('#')[0];(navigator.share?navigator.share({title:'Cápsula do Tempo',url}):navigator.clipboard.writeText(url).then(()=>aviso('Link copiado.'))).catch(()=>{})};
+}
+async function ver(cid){
+ parar();
+ clearInterval(relogio);
+ const c=await dados().get('c/'+cid);if(!c)return inicio();
+ const trancada=!c.aberta&&Date.now()<c.data;scrollTo(0,0);
+ app.innerHTML=`<button id="v">Voltar</button><h1 class="centro">${esc(c.nome)}</h1><div class="palco" id="palco">${desenho(c,trancada)}</div>
+ <div class="centro" id="painel">${trancada?`<p>Lacrada até ${new Date(c.data).toLocaleString('pt-BR',{dateStyle:'long',timeStyle:'short'})}</p><div class="relogio" id="r"></div><input id="s" type="password" placeholder="Senha"><div class="linha"><button class="forte" id="abrir">Abrir antes com a senha</button></div>`:`<p>${c.aberta?'Sua cápsula está aberta.':'Chegou o dia.'}</p><div class="linha"><button class="forte" id="abrir">Abrir cápsula</button></div>`}</div><div class="linha">${user&&c.dono!==user.uid?'':'<button id="comp">Compartilhar</button>'}<button id="wid">Criar widget no iPhone</button></div><div id="dentro"></div>`;
+ $('#wid').onclick=()=>widget(c);if($('#comp'))$('#comp').onclick=()=>compartilhar(c);
+ $('#v').onclick=inicio;
+ if(trancada){
+  const tique=()=>{let s=Math.floor((c.data-Date.now())/1000);if(s<0)return ver(cid);$('#r').innerHTML=[['dias',86400],['horas',3600],['min',60],['seg',1]].map(([n,v])=>{const q=Math.floor(s/v);s%=v;return`<div><b>${q}</b>${n}</div>`}).join('')};
+  relogio=setInterval(tique,1000);tique();
+ }
+ if(c.aberta){const b=$('#abrir');b.textContent='Abrindo…';b.disabled=true;abrir(c).catch(()=>aviso('Não foi possível carregar o conteúdo.'))}
+ $('#abrir').onclick=async e=>{
+  const b=e.currentTarget;
+  if(trancada&&await hash($('#s').value,c.sal)!==c.hash)return aviso('Senha incorreta.');
+  b.disabled=true;b.textContent='Abrindo…';
+  try{await abrir(c)}catch{b.disabled=false;b.textContent='Tentar de novo';aviso('Não foi possível carregar o conteúdo.')}
+ };
+}
+async function abrir(c){
+ const itens=[];for(const i of c.itens)itens.push({...i,v:await ler(i),tipo:i.tipo=='arquivo'&&i.mime?.startsWith('image/')?'foto':i.tipo});
+ const palco=$('#palco');if(!palco?.isConnected)return;
+ clearInterval(relogio);palco.innerHTML=desenho(c);palco.classList.add('treme');
+ const espera=t=>new Promise(ok=>setTimeout(ok,t));
+ await espera(900);palco.classList.add('aberta');await espera(700);
+ if(!palco.isConnected)return;
+ $('#painel').innerHTML='';
+ if(!c.aberta){const s=el('linha','<button class="forte">Salvar como aberta</button>',$('#painel'));s.onclick=async()=>{const a=await dados().get('c/'+c.id);a.aberta=c.aberta=true;await dados().set('c/'+c.id,a);s.remove();aviso('Salva! Ela agora fica em "Já abertas".')}}
+ const dentro=$('#dentro'),calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;let ordem=0;
+ const voar=d=>{if(calmo)return;const a=palco.getBoundingClientRect(),b=d.getBoundingClientRect(),x=a.x+a.width/2-b.x-b.width/2,y=a.y+80-b.y-b.height/2;
+  d.animate([{transform:`translate(${x}px,${y}px) scale(.1) rotate(-200deg)`,opacity:0},{opacity:1,offset:.2},{transform:'none',opacity:1}],{duration:1100,delay:ordem++*300,easing:'cubic-bezier(.2,.9,.3,1.15)',fill:'backwards'})};
+ const grupo=(tipo,titulo,classe,fn)=>{const l=itens.filter(i=>i.tipo==tipo);if(!l.length)return;el('',titulo,dentro,'h2');const g=el(classe,'',dentro);l.forEach(i=>fn(i,g))};
+ grupo('foto','Fotos','mural',(i,g)=>{const d=el('polaroid',`<a href="${esc(i.v)}" download="foto.jpg"><img src="${esc(i.v)}" alt="${esc(i.nome)||'Foto guardada'}"></a><figcaption>${esc(i.nome)}</figcaption>`,g,'figure');voar(d);
+  if(!calmo)d.querySelector('img').animate([{filter:'brightness(2.4) saturate(0) blur(8px)'},{filter:'none'}],{duration:2800,delay:ordem*300+500,fill:'backwards'})});
+ grupo('arquivo','Arquivos','',(i,g)=>voar(el('ficha',`<span>${esc(i.nome)}</span><a href="${esc(i.v)}" download="${esc(i.nome)}">Baixar</a>`,g)));
+ grupo('carta','Cartas','',(i,g)=>{const d=el('papel',`<h3>${esc(i.nome)}</h3><div>${esc(i.v)}</div><button>Baixar em PDF</button>`,g);voar(d);d.querySelector('button').onclick=()=>pdf(i,c).catch(()=>aviso('Não consegui gerar o PDF. Confira a internet.'))});
+ if(!user||c.dono===user.uid)el('linha','<button>Apagar cápsula</button>',dentro).onclick=async()=>{if(!await confirmar('Apagar a cápsula e tudo que está nela?'))return;for(const i of c.itens)await apagarPartes(i);await dados().del('c/'+c.id);inicio()};
+}
+/* A carta vira imagem (mantém acentos e emojis) e vai para o PDF */
+async function pdf(i,c){
+ if(!window.jspdf)await script('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+ const fonte="500 44px 'Dancing Script'";await document.fonts.load(fonte,i.v);
+ const t=document.createElement('canvas');t.width=1240;t.height=1754;const x=t.getContext('2d');x.font=fonte;
+ const linhas=[i.nome,'Cápsula '+c.nome,''];
+ for(const p of i.v.split('\n')){let l='';for(const palavra of p.split(/(\s+)/)){
+  if(x.measureText(l+palavra).width>1000&&l){linhas.push(l);l=''}
+  for(const ch of palavra){if(x.measureText(l+ch).width>1000){linhas.push(l);l=''}l+=ch}}
+  linhas.push(l)}
+ const doc=new jspdf.jsPDF({unit:'px',format:[1240,1754],hotfixes:['px_scaling']});
+ for(let p=0;p<linhas.length;p+=24){
+  x.fillStyle='#fdf8ec';x.fillRect(0,0,1240,1754);x.font=fonte;
+  linhas.slice(p,p+24).forEach((l,n)=>{const y=180+n*64;x.fillStyle='#d9cbb0';x.fillRect(110,y+14,1020,2);x.fillStyle='#2d2a26';x.fillText(l,120,y)});
+  if(p)doc.addPage();doc.addImage(t.toDataURL('image/jpeg',.92),'JPEG',0,0,1240,1754);
+ }
+ doc.save(i.nome.replace(/[\\/:*?"<>|]/g,'')+'.pdf');
+}
+function login(){
+ parar();
+ clearInterval(relogio);
+ app.innerHTML=`<button id="v">Voltar</button><div class="caixa"><h2>Entrar</h2>
+ <div class="linha"><button id="g"><b style="color:#4285f4">G</b>&nbsp; Entrar com Google</button></div><p class="centro">ou com e-mail</p>
+ <input id="e" type="email" placeholder="E-mail"><input id="s" type="password" placeholder="Senha (mínimo 6 caracteres)">
+ <div class="linha"><button class="forte" id="in">Entrar</button><button id="up">Criar conta</button></div><div class="linha"><button id="re">Esqueci a senha</button></div></div>`;
+ const a=db&&firebase.auth(),erro=e=>aviso('Não deu certo: '+e.message),e=()=>$('#e').value,s=()=>$('#s').value;
+ $('#v').onclick=inicio;
+ if(!db)return app.querySelectorAll('#g,#in,#up,#re').forEach(b=>b.onclick=()=>aviso('Prévia: o login funciona depois de conectar o Firebase.'));
+ $('#g').onclick=()=>a.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(erro);
+ $('#in').onclick=()=>a.signInWithEmailAndPassword(e(),s()).catch(erro);
+ $('#up').onclick=()=>a.createUserWithEmailAndPassword(e(),s()).then(r=>r.user.sendEmailVerification()).then(()=>aviso('Confirme seu e-mail pelo link que enviamos e entre de novo.'),erro);
+ $('#re').onclick=()=>a.sendPasswordResetEmail(e()).then(()=>aviso('Enviamos um link para o seu e-mail.'),erro);
+}
+/* Leva para a conta o que foi criado antes do login */
+async function migrar(){
+ for(const c of await local.lista()){
+  const antigos=c.itens;
+  c.itens=antigos.map(i=>({...i,id:i.id.includes('~')?i.id:c.id+'~'+i.id}));
+  await nuvem.set('c/'+c.id,c);
+  for(const [x,i] of antigos.entries())for(let n=0;n<i.partes;n++)await nuvem.set(`p/${c.itens[x].id}_${n}`,await local.get(`p/${i.id}_${n}`));
+  for(const i of antigos)for(let n=0;n<i.partes;n++)await local.del(`p/${i.id}_${n}`);
+  await local.del('c/'+c.id);
+ }
+}
+/* Olhinho para mostrar a senha */
+new MutationObserver(()=>document.querySelectorAll('input[type=password]:not([data-olho])').forEach(i=>{
+ i.dataset.olho=1;const s=document.createElement('span'),b=document.createElement('button');s.className='senha';i.before(s);
+ b.type='button';b.ariaLabel='Mostrar senha';b.ariaPressed='false';
+ b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+ b.onclick=()=>{const ver=i.type=='password';i.type=ver?'text':'password';b.ariaPressed=String(ver);b.ariaLabel=ver?'Esconder senha':'Mostrar senha'};
+ s.append(i,b);
+})).observe(document.body,{childList:true,subtree:true});
+const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
+(async()=>{
+ await abrirIDB();
+ if(firebaseConfig)try{
+  for(const m of ['app','auth','firestore'])await script(`https://www.gstatic.com/firebasejs/10.12.2/firebase-${m}-compat.js`);
+  firebase.initializeApp(firebaseConfig);db=firebase.firestore();
+  firebase.auth().onAuthStateChanged(async u=>{user=u;try{if(u)await migrar();await inicio()}catch(e){aviso('Erro ao sincronizar: '+e.message)}});
+  return;
+ }catch(e){aviso('Não foi possível conectar ao Firebase.')}
+ inicio();
+})();
+</script></body></html>
